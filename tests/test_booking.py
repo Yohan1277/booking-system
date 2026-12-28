@@ -1,3 +1,4 @@
+
 import unittest
 from datetime import datetime, timedelta
 
@@ -9,6 +10,7 @@ class TestBookingSystem(unittest.TestCase):
     def setUp(self):
         booking.bookings.clear()
         booking.next_booking_id = 1
+
         self.future_date = (
             datetime.now() + timedelta(days=1)
         ).strftime("%Y-%m-%d")
@@ -65,6 +67,30 @@ class TestBookingSystem(unittest.TestCase):
         self.assertEqual(stats["total"], 1)
         self.assertEqual(stats["active"], 0)
         self.assertEqual(stats["cancelled"], 1)
+
+    def test_create_booking_with_empty_resource(self):
+        with self.assertRaises(ValueError):
+            booking.create_booking(
+                "", self.future_date, "10:00"
+            )
+
+    def test_create_booking_with_empty_date(self):
+        with self.assertRaises(ValueError):
+            booking.create_booking(
+                "Room A", "", "10:00"
+            )
+
+    def test_create_booking_with_empty_time(self):
+        with self.assertRaises(ValueError):
+            booking.create_booking(
+                "Room A", self.future_date, ""
+            )
+
+    def test_create_booking_with_invalid_date_format(self):
+        with self.assertRaises(ValueError):
+            booking.create_booking(
+                "Room A", "invalid-date", "10:00"
+            )
 
 
 if __name__ == "__main__":
