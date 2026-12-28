@@ -8,9 +8,25 @@ def create_booking(resource, date, time):
     """Создаёт новое бронирование ресурса."""
     global next_booking_id
 
-    booking_datetime = datetime.strptime(
-        f"{date} {time}", "%Y-%m-%d %H:%M"
-    )
+    if not isinstance(resource, str) or not resource.strip():
+        raise ValueError("Resource name cannot be empty.")
+
+    if not isinstance(date, str) or not date.strip():
+        raise ValueError("Booking date cannot be empty.")
+
+    if not isinstance(time, str) or not time.strip():
+        raise ValueError("Booking time cannot be empty.")
+
+    resource = resource.strip()
+    date = date.strip()
+    time = time.strip()
+
+    try:
+        booking_datetime = datetime.strptime(
+            f"{date} {time}", "%Y-%m-%d %H:%M"
+        )
+    except ValueError:
+        raise ValueError("Invalid date or time format.")
 
     if booking_datetime <= datetime.now():
         raise ValueError("Booking date must be in the future.")
